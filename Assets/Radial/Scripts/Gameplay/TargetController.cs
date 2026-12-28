@@ -3,16 +3,22 @@ using UnityEngine;
 public sealed class TargetController : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float riseSpeed = 2.5f;
-
+    private bool _isRunning;
     public bool ReachedFinish { get; private set; }
     public bool HasFailed { get; private set; }
 
     private void Update()
     {
-        if (ReachedFinish || HasFailed)
+        if (!_isRunning || ReachedFinish || HasFailed)
             return;
 
         transform.position += Vector3.up * (riseSpeed * Time.deltaTime);
+    }
+    
+    public void BeginRun()
+    {
+        if (!HasFailed && !ReachedFinish)
+            _isRunning = true;
     }
 
     public void CompleteLevel()
