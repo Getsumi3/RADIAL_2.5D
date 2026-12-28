@@ -139,10 +139,13 @@ MonoBehaviour:
   initialVelocity: {x: 0, y: 0}
   attractionAcceleration: 50
   maxSpeed: 25
-  damping: 0.35
-  outsideDamping: 5
+  damping: 0.25
+  outsideDamping: 8
+  minSpinSpeed: 45
+  maxSpinSpeed: 180
+  spinDamping: 2
   absorptionDuration: 0.1
-  absorptionMoveSpeed: 10
+  absorptionMoveSpeed: 25
 --- !u!61 &957236377000086867
 BoxCollider2D:
   m_ObjectHideFlags: 0
