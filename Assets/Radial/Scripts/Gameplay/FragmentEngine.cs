@@ -2,24 +2,30 @@ using UnityEngine;
 
 public sealed class FragmentEngine : MonoBehaviour
 {
-
-    [Header("Movement")] [SerializeField] private Vector2 initialVelocity;
+    [Header("Movement")]
+    [SerializeField] private Vector2 initialVelocity;
     [SerializeField, Min(0f)] private float attractionAcceleration = 12f;
     [SerializeField, Min(0f)] private float maxSpeed = 7f;
     [SerializeField, Min(0f)] private float damping = 0.35f;
     [SerializeField, Min(0f)] private float outsideDamping = 3f;
 
-    [Header("Absorption")] [SerializeField, Min(0.01f)]
-    private float absorptionDuration = 0.35f;
+    [Header("Spin")]
+    [SerializeField, Min(0f)] private float minSpinSpeed = 45f;
+    [SerializeField, Min(0f)] private float maxSpinSpeed = 180f;
+    [SerializeField, Min(0f)] private float spinDamping = 2f;
 
+    [Header("Absorption")]
+    [SerializeField, Min(0.01f)] private float absorptionDuration = 0.35f;
     [SerializeField, Min(0f)] private float absorptionMoveSpeed = 6f;
 
     private PlayerController _player;
-    
     private Vector2 _velocity;
+    private Vector3 _angularVelocity;
+    private bool _hasStartedSpinning;
     private bool _isCaptured;
     private float _captureTimer;
     private Vector3 _scaleAtCapture;
+    private Transform _vfx;
 
     public Vector2 Velocity => _velocity;
     public bool IsCaptured => _isCaptured;
@@ -27,15 +33,22 @@ public sealed class FragmentEngine : MonoBehaviour
     private void Awake()
     {
         _velocity = initialVelocity;
+        _vfx = transform.GetChild(0);
+    }
+
+    private void Start()
+    {
         _player = PlayerManager.Controller;
     }
 
     private void LateUpdate()
     {
-        if (!_player) return;
+        if (!_player)
+            return;
 
         float deltaTime = Time.deltaTime;
-        if (deltaTime <= 0f) return;
+        if (deltaTime <= 0f)
+            return;
 
         if (_isCaptured)
         {
@@ -58,12 +71,18 @@ public sealed class FragmentEngine : MonoBehaviour
 
         if (insideAttractionZone && distance > 0f)
         {
+            if (!_hasStartedSpinning)
+                BeginRandomSpin();
+
             _velocity += (toPlayer / distance) * attractionAcceleration * deltaTime;
             _velocity *= Mathf.Exp(-damping * deltaTime);
         }
         else
         {
             _velocity *= Mathf.Exp(-outsideDamping * deltaTime);
+
+            if (_hasStartedSpinning)
+                _angularVelocity *= Mathf.Exp(-spinDamping * deltaTime);
         }
 
         _velocity = Vector2.ClampMagnitude(_velocity, maxSpeed);
@@ -72,6 +91,21 @@ public sealed class FragmentEngine : MonoBehaviour
             _velocity.x * deltaTime,
             _velocity.y * deltaTime,
             0f);
+
+        ApplyVisualSpin(deltaTime);
+    }
+
+    private void BeginRandomSpin()
+    {
+        float speed = Random.Range(minSpinSpeed, maxSpinSpeed);
+        _angularVelocity = Random.onUnitSphere * speed;
+        _hasStartedSpinning = true;
+    }
+
+    private void ApplyVisualSpin(float deltaTime)
+    {
+        if (_vfx != null && _hasStartedSpinning)
+            _vfx.Rotate(_angularVelocity * deltaTime, Space.Self);
     }
 
     private void BeginAbsorption()
@@ -96,6 +130,8 @@ public sealed class FragmentEngine : MonoBehaviour
             transform.position,
             targetPosition,
             absorptionMoveSpeed * deltaTime);
+
+        ApplyVisualSpin(deltaTime);
 
         transform.localScale = Vector3.Lerp(
             _scaleAtCapture,

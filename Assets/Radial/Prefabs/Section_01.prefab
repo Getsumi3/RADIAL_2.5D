@@ -114,7 +114,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 0.5, y: 0.5}
   m_EdgeRadius: 0
 --- !u!114 &3803100210689283024
 MonoBehaviour:
@@ -128,7 +128,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 752b68a115b77a3938731abe18bc787c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DestructibleSection
-  player: {fileID: 0}
   sectionCollider: {fileID: 4194941493331258633}
   intactVisual: {fileID: 7928380579251854029}
   fragmentsRoot: {fileID: 4721078083027288171}
@@ -199,7 +198,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 159c1cfac05b02446ace5bf679127bb9, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
