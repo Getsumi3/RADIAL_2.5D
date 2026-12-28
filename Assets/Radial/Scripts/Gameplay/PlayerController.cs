@@ -9,13 +9,21 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float planeZ;
     
     [Header("Interaction Zones")]
-    [SerializeField, Min(0f)]  private float attractionRadius = 2f;
-    [SerializeField, Min(0f)]  private float absorptionRadius = 0.7f;
+    [SerializeField, Min(0f)]  private float attractionRadius = 1.5f;
+    [SerializeField, Min(0f)]  private float absorptionRadius = 1f;
+    
+    [Header("Fever Mode")]
+    [SerializeField, Min(1f)] private float feverRadiusMultiplier = 1.5f;
+
+    private bool _feverMode;
     
     public Vector2 Position => new Vector2(transform.position.x, transform.position.y);
     
-    public float AttractionRadius => attractionRadius;
-    public float AbsorptionRadius => absorptionRadius;
+    public float AttractionRadius =>
+        attractionRadius * (_feverMode ? feverRadiusMultiplier : 1f);
+
+    public float AbsorptionRadius =>
+        absorptionRadius * (_feverMode ? feverRadiusMultiplier : 1f);
 
     private void Awake()
     {
@@ -68,5 +76,10 @@ public class PlayerController : MonoBehaviour
 
         Gizmos.color = Color.blue;
         Gizmos.DrawWireSphere(transform.position, absorptionRadius);
+    }
+    
+    public void SetFeverMode(bool isEnabled)
+    {
+        _feverMode = isEnabled;
     }
 }
