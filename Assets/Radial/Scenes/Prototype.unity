@@ -1820,6 +1820,7 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
+  - component: {fileID: 330585548}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1945,6 +1946,21 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &330585548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4367fac4c9006bcef9ba80b2a620a493, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
+  target: {fileID: 402052882}
+  verticalOffset: 6.5
+  smoothTime: 0.15
 --- !u!1001 &352376917
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2320,9 +2336,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 402052882}
-  - component: {fileID: 402052881}
   - component: {fileID: 402052884}
   - component: {fileID: 402052883}
+  - component: {fileID: 402052881}
   m_Layer: 0
   m_Name: Target
   m_TagString: Untagged
@@ -2342,7 +2358,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c8700571b4b964d7b5c6e1c3e39a532, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetController
-  riseSpeed: 0.5
+  riseSpeed: 3
   finishY: 6.5
 --- !u!4 &402052882
 Transform:
@@ -2422,8 +2438,8 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 1.2}
-  m_Radius: 1.1
+  m_Offset: {x: 0, y: 0.55}
+  m_Radius: 0.5
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -4469,8 +4485,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   mainCamera: {fileID: 330585545}
   planeZ: 0
-  attractionRadius: 2
-  absorptionRadius: 1
+  attractionRadius: 1
+  absorptionRadius: 0.75
 --- !u!135 &760224570
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -7599,7 +7615,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.6, y: 0.5, z: 0.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 402052882}
@@ -9686,8 +9702,8 @@ Transform:
   m_GameObject: {fileID: 1984428233}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.2, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalPosition: {x: 0, y: 0.55, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 402052882}

@@ -107,7 +107,7 @@ MonoBehaviour:
   initialVelocity: {x: 0, y: 0}
   attractionAcceleration: 50
   maxSpeed: 10
-  damping: 0.5
+  damping: 0.35
   outsideDamping: 5
   absorptionDuration: 0.1
   absorptionMoveSpeed: 10
