@@ -2,27 +2,28 @@ using UnityEngine;
 
 public sealed class DestructibleSection : MonoBehaviour
 {
-    [SerializeField] private PlayerController player;
     [SerializeField] private Collider2D sectionCollider;
     [SerializeField] private GameObject intactVisual;
     [SerializeField] private GameObject fragmentsRoot;
 
-    private bool isBroken;
+    private bool _isBroken;
+    private PlayerController _player;
 
     private void Awake()
     {
         intactVisual.SetActive(true);
         fragmentsRoot.SetActive(false);
+        _player = PlayerManager.Controller;
     }
 
     private void Update()
     {
-        if (isBroken || !player || !sectionCollider)
+        if (_isBroken || !_player || !sectionCollider)
             return;
 
-        Vector2 holePosition = player.Position;
+        Vector2 holePosition = _player.Position;
         Vector2 nearestPoint = sectionCollider.ClosestPoint(holePosition);
-        float radius = player.AttractionRadius;
+        float radius = _player.AttractionRadius;
 
         if ((holePosition - nearestPoint).sqrMagnitude <= radius * radius)
             BreakSection();
@@ -30,7 +31,7 @@ public sealed class DestructibleSection : MonoBehaviour
 
     private void BreakSection()
     {
-        isBroken = true;
+        _isBroken = true;
         intactVisual.SetActive(false);
         fragmentsRoot.SetActive(true);
     }

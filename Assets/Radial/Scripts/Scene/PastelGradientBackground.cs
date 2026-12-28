@@ -15,11 +15,11 @@ public class PastelGradientBackground : MonoBehaviour
     [Min(2)]
     public int textureHeight = 256;
 
-    private SpriteRenderer spriteRenderer;
-    private Texture2D generatedTexture;
-    private Sprite generatedSprite;
+    private SpriteRenderer _spriteRenderer;
+    private Texture2D _generatedTexture;
+    private Sprite _generatedSprite;
 
-    private Coroutine transitionRoutine;
+    private Coroutine _transitionRoutine;
 
     void OnEnable()
     {
@@ -54,9 +54,9 @@ public class PastelGradientBackground : MonoBehaviour
         if (!isActiveAndEnabled)
             return;
 
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        _spriteRenderer = GetComponent<SpriteRenderer>();
 
-        if (spriteRenderer == null)
+        if (_spriteRenderer == null)
             return;
 
         int height = Mathf.Max(2, textureHeight);
@@ -83,14 +83,14 @@ public class PastelGradientBackground : MonoBehaviour
         sprite.name = "Generated_SkyGradient_Sprite";
         sprite.hideFlags = HideFlags.DontSave;
 
-        Sprite oldSprite = generatedSprite;
-        Texture2D oldTexture = generatedTexture;
+        Sprite oldSprite = _generatedSprite;
+        Texture2D oldTexture = _generatedTexture;
 
-        generatedSprite = sprite;
-        generatedTexture = texture;
+        _generatedSprite = sprite;
+        _generatedTexture = texture;
 
-        spriteRenderer.sprite = sprite;
-        spriteRenderer.sortingOrder = -100;
+        _spriteRenderer.sprite = sprite;
+        _spriteRenderer.sortingOrder = -100;
 
         UpdateGradientTexture();
 
@@ -105,10 +105,10 @@ public class PastelGradientBackground : MonoBehaviour
 
     void UpdateGradientTexture()
     {
-        if (generatedTexture == null)
+        if (_generatedTexture == null)
             return;
 
-        int height = generatedTexture.height;
+        int height = _generatedTexture.height;
 
         for (int y = 0; y < height; y++)
         {
@@ -118,11 +118,11 @@ public class PastelGradientBackground : MonoBehaviour
                 ? Color.Lerp(bottomColor, middleColor, t * 2f)
                 : Color.Lerp(middleColor, topColor, (t - 0.5f) * 2f);
 
-            generatedTexture.SetPixel(0, y, color);
-            generatedTexture.SetPixel(1, y, color);
+            _generatedTexture.SetPixel(0, y, color);
+            _generatedTexture.SetPixel(1, y, color);
         }
 
-        generatedTexture.Apply();
+        _generatedTexture.Apply();
     }
 
     public void TransitionToTheme(
@@ -134,13 +134,13 @@ public class PastelGradientBackground : MonoBehaviour
         if (!Application.isPlaying)
             return;
 
-        if (generatedTexture == null)
+        if (_generatedTexture == null)
             RefreshGradient();
 
-        if (transitionRoutine != null)
-            StopCoroutine(transitionRoutine);
+        if (_transitionRoutine != null)
+            StopCoroutine(_transitionRoutine);
 
-        transitionRoutine = StartCoroutine(
+        _transitionRoutine = StartCoroutine(
             TransitionRoutine(
                 targetBottom,
                 targetMiddle,
@@ -186,7 +186,7 @@ public class PastelGradientBackground : MonoBehaviour
 
         UpdateGradientTexture();
 
-        transitionRoutine = null;
+        _transitionRoutine = null;
     }
 
     void LateUpdate()
@@ -198,7 +198,7 @@ public class PastelGradientBackground : MonoBehaviour
     {
         Camera cam = Camera.main;
 
-        if (cam == null || !cam.orthographic || generatedSprite == null)
+        if (cam == null || !cam.orthographic || _generatedSprite == null)
             return;
 
         float viewHeight = cam.orthographicSize * 2f;
@@ -211,8 +211,8 @@ public class PastelGradientBackground : MonoBehaviour
         );
 
         transform.localScale = new Vector3(
-            viewWidth / generatedSprite.bounds.size.x,
-            viewHeight / generatedSprite.bounds.size.y,
+            viewWidth / _generatedSprite.bounds.size.x,
+            viewHeight / _generatedSprite.bounds.size.y,
             1f
         );
     }
@@ -223,24 +223,24 @@ public class PastelGradientBackground : MonoBehaviour
         UnityEditor.EditorApplication.delayCall -= DelayedRefresh;
 #endif
 
-        if (transitionRoutine != null)
-            StopCoroutine(transitionRoutine);
+        if (_transitionRoutine != null)
+            StopCoroutine(_transitionRoutine);
 
-        if (spriteRenderer != null &&
-            spriteRenderer.sprite == generatedSprite)
+        if (_spriteRenderer != null &&
+            _spriteRenderer.sprite == _generatedSprite)
         {
-            spriteRenderer.sprite = null;
+            _spriteRenderer.sprite = null;
         }
 
-        if (generatedSprite != null)
-            DestroyGenerated(generatedSprite);
+        if (_generatedSprite != null)
+            DestroyGenerated(_generatedSprite);
 
-        if (generatedTexture != null)
-            DestroyGenerated(generatedTexture);
+        if (_generatedTexture != null)
+            DestroyGenerated(_generatedTexture);
 
-        generatedSprite = null;
-        generatedTexture = null;
-        transitionRoutine = null;
+        _generatedSprite = null;
+        _generatedTexture = null;
+        _transitionRoutine = null;
     }
 
     void DestroyGenerated(Object obj)

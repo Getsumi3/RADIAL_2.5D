@@ -2,8 +2,6 @@ using UnityEngine;
 
 public sealed class FragmentEngine : MonoBehaviour
 {
-    [Header("References")] [SerializeField]
-    private PlayerController playerController;
 
     [Header("Movement")] [SerializeField] private Vector2 initialVelocity;
     [SerializeField, Min(0f)] private float attractionAcceleration = 12f;
@@ -16,6 +14,8 @@ public sealed class FragmentEngine : MonoBehaviour
 
     [SerializeField, Min(0f)] private float absorptionMoveSpeed = 6f;
 
+    private PlayerController _player;
+    
     private Vector2 _velocity;
     private bool _isCaptured;
     private float _captureTimer;
@@ -27,11 +27,12 @@ public sealed class FragmentEngine : MonoBehaviour
     private void Awake()
     {
         _velocity = initialVelocity;
+        _player = PlayerManager.Controller;
     }
 
     private void LateUpdate()
     {
-        if (!playerController) return;
+        if (!_player) return;
 
         float deltaTime = Time.deltaTime;
         if (deltaTime <= 0f) return;
@@ -43,17 +44,17 @@ public sealed class FragmentEngine : MonoBehaviour
         }
 
         Vector2 position = new Vector2(transform.position.x, transform.position.y);
-        Vector2 toPlayer = playerController.Position - position;
+        Vector2 toPlayer = _player.Position - position;
         float distance = toPlayer.magnitude;
 
-        if (distance <= playerController.AbsorptionRadius)
+        if (distance <= _player.AbsorptionRadius)
         {
             BeginAbsorption();
             UpdateAbsorption(deltaTime);
             return;
         }
 
-        bool insideAttractionZone = distance <= playerController.AttractionRadius;
+        bool insideAttractionZone = distance <= _player.AttractionRadius;
 
         if (insideAttractionZone && distance > 0f)
         {
@@ -87,8 +88,8 @@ public sealed class FragmentEngine : MonoBehaviour
         float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
 
         Vector3 targetPosition = new Vector3(
-            playerController.Position.x,
-            playerController.Position.y,
+            _player.Position.x,
+            _player.Position.y,
             transform.position.z);
 
         transform.position = Vector3.MoveTowards(

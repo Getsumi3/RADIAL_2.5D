@@ -21,51 +21,51 @@ public class CloudSpawner : MonoBehaviour
     public float minDriftSpeed = 0.2f;
     public float maxDriftSpeed = 0.4f;
 
-    private float[] cloudBaseX;
-    private float[] cloudDriftSpeed;
-    private float[] cloudDriftPhase;
+    private float[] _cloudBaseX;
+    private float[] _cloudDriftSpeed;
+    private float[] _cloudDriftPhase;
 
-    private SpriteRenderer[] cloudRenderers;
+    private SpriteRenderer[] _cloudRenderers;
 
-    private Color currentCloudColor = Color.white;
-    private Coroutine colorTransition;
+    private Color _currentCloudColor = Color.white;
+    private Coroutine _colorTransition;
 
     void Start()
     {
         if (mainCamera == null)
             mainCamera = Camera.main;
 
-        cloudRenderers = new SpriteRenderer[clouds.Length];
+        _cloudRenderers = new SpriteRenderer[clouds.Length];
 
         for (int i = 0; i < clouds.Length; i++)
         {
             if (clouds[i] != null)
             {
-                cloudRenderers[i] =
+                _cloudRenderers[i] =
                     clouds[i].GetComponentInChildren<SpriteRenderer>();
 
-                if (cloudRenderers[i] != null)
-                    cloudRenderers[i].color = currentCloudColor;
+                if (_cloudRenderers[i] != null)
+                    _cloudRenderers[i].color = _currentCloudColor;
             }
         }
 
-        cloudBaseX = new float[clouds.Length];
-        cloudDriftSpeed = new float[clouds.Length];
-        cloudDriftPhase = new float[clouds.Length];
+        _cloudBaseX = new float[clouds.Length];
+        _cloudDriftSpeed = new float[clouds.Length];
+        _cloudDriftPhase = new float[clouds.Length];
 
         for (int i = 0; i < clouds.Length; i++)
         {
             if (clouds[i] == null)
                 continue;
 
-            cloudBaseX[i] = clouds[i].position.x;
+            _cloudBaseX[i] = clouds[i].position.x;
 
-            cloudDriftSpeed[i] = Random.Range(
+            _cloudDriftSpeed[i] = Random.Range(
                 minDriftSpeed,
                 maxDriftSpeed
             );
 
-            cloudDriftPhase[i] =
+            _cloudDriftPhase[i] =
                 Random.Range(0f, Mathf.PI * 2f);
         }
     }
@@ -75,10 +75,10 @@ public class CloudSpawner : MonoBehaviour
         if (!Application.isPlaying)
             return;
 
-        if (colorTransition != null)
-            StopCoroutine(colorTransition);
+        if (_colorTransition != null)
+            StopCoroutine(_colorTransition);
 
-        colorTransition = StartCoroutine(
+        _colorTransition = StartCoroutine(
             TransitionCloudColorRoutine(targetColor, duration)
         );
     }
@@ -87,7 +87,7 @@ public class CloudSpawner : MonoBehaviour
         Color targetColor,
         float duration)
     {
-        Color startColor = currentCloudColor;
+        Color startColor = _currentCloudColor;
 
         float elapsed = 0f;
 
@@ -98,7 +98,7 @@ public class CloudSpawner : MonoBehaviour
             float t = Mathf.Clamp01(elapsed / duration);
             t = Mathf.SmoothStep(0f, 1f, t);
 
-            currentCloudColor = Color.Lerp(
+            _currentCloudColor = Color.Lerp(
                 startColor,
                 targetColor,
                 t
@@ -109,21 +109,21 @@ public class CloudSpawner : MonoBehaviour
             yield return null;
         }
 
-        currentCloudColor = targetColor;
+        _currentCloudColor = targetColor;
         ApplyCloudColor();
 
-        colorTransition = null;
+        _colorTransition = null;
     }
 
     void ApplyCloudColor()
     {
-        if (cloudRenderers == null)
+        if (_cloudRenderers == null)
             return;
 
-        for (int i = 0; i < cloudRenderers.Length; i++)
+        for (int i = 0; i < _cloudRenderers.Length; i++)
         {
-            if (cloudRenderers[i] != null)
-                cloudRenderers[i].color = currentCloudColor;
+            if (_cloudRenderers[i] != null)
+                _cloudRenderers[i].color = _currentCloudColor;
         }
     }
 
@@ -138,10 +138,10 @@ public class CloudSpawner : MonoBehaviour
 
         for (int i = 0; i < clouds.Length; i++)
         {
-            if (clouds[i] == null || cloudRenderers[i] == null)
+            if (clouds[i] == null || _cloudRenderers[i] == null)
                 continue;
 
-            float cloudBottom = cloudRenderers[i].bounds.min.y;
+            float cloudBottom = _cloudRenderers[i].bounds.min.y;
 
             if (cloudBottom < cameraBottom - recycleMargin)
                 RecycleCloud(i);
@@ -153,12 +153,12 @@ public class CloudSpawner : MonoBehaviour
                 continue;
 
             float offset = Mathf.Sin(
-                Time.time * cloudDriftSpeed[i] +
-                cloudDriftPhase[i]
+                Time.time * _cloudDriftSpeed[i] +
+                _cloudDriftPhase[i]
             ) * driftDistance;
 
             Vector3 position = clouds[i].position;
-            position.x = cloudBaseX[i] + offset;
+            position.x = _cloudBaseX[i] + offset;
             clouds[i].position = position;
         }
     }
@@ -186,7 +186,7 @@ public class CloudSpawner : MonoBehaviour
             mainCamera.orthographicSize;
 
         float cloudHalfHeight =
-            cloudRenderers[cloudIndex].bounds.extents.y;
+            _cloudRenderers[cloudIndex].bounds.extents.y;
 
         float spacingY = highestY +
             Random.Range(minVerticalSpacing, maxVerticalSpacing);
@@ -200,7 +200,7 @@ public class CloudSpawner : MonoBehaviour
             mainCamera.orthographicSize * mainCamera.aspect;
 
         float cloudHalfWidth =
-            cloudRenderers[cloudIndex].bounds.extents.x;
+            _cloudRenderers[cloudIndex].bounds.extents.x;
 
         float minX = -cameraHalfWidth - cloudHalfWidth * 0.75f;
         float maxX = cameraHalfWidth + cloudHalfWidth * 0.75f;
@@ -212,15 +212,15 @@ public class CloudSpawner : MonoBehaviour
         newPosition.y = newY;
 
         clouds[cloudIndex].position = newPosition;
-        cloudBaseX[cloudIndex] = newPosition.x;
+        _cloudBaseX[cloudIndex] = newPosition.x;
     }
 
     void OnDisable()
     {
-        if (colorTransition != null)
+        if (_colorTransition != null)
         {
-            StopCoroutine(colorTransition);
-            colorTransition = null;
+            StopCoroutine(_colorTransition);
+            _colorTransition = null;
         }
     }
 }
