@@ -22,14 +22,6 @@ public sealed class DestructibleSection : MonoBehaviour
 
     private void Update()
     {
-        if (gameObject.name == "Obstacles")
-        {
-            Debug.Log(gameObject.name + $" {_isBroken || !_player || !sectionCollider}");
-            Debug.Log(gameObject.name + $" _isBroken {_isBroken}");
-            Debug.Log(gameObject.name + $" !_player {_player == null}");
-            Debug.Log(gameObject.name + $" !sectionCollider {sectionCollider == null}");
-        }
-        
         if (_isBroken || !_player || !sectionCollider)
             return;
 
@@ -46,5 +38,6 @@ public sealed class DestructibleSection : MonoBehaviour
         _isBroken = true;
         intactVisual.SetActive(false);
         fragmentsRoot.SetActive(true);
+        enabled = false;
     }
 }

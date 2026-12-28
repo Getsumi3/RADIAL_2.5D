@@ -1,25 +1,29 @@
-
+using System;
 using UnityEngine;
 using System.Collections;
+using Object = UnityEngine.Object;
 
 [ExecuteAlways]
 [RequireComponent(typeof(SpriteRenderer))]
 public class PastelGradientBackground : MonoBehaviour
 {
-    [Header("Gradient Colors")]
-    public Color bottomColor = new Color32(184, 228, 245, 255);
+    [Header("Gradient Colors")] public Color bottomColor = new Color32(184, 228, 245, 255);
     public Color middleColor = new Color32(211, 211, 248, 255);
     public Color topColor = new Color32(245, 213, 235, 255);
 
-    [Header("Texture Settings")]
-    [Min(2)]
-    public int textureHeight = 256;
+    [Header("Texture Settings")] [Min(2)] public int textureHeight = 256;
 
     private SpriteRenderer _spriteRenderer;
     private Texture2D _generatedTexture;
     private Sprite _generatedSprite;
 
     private Coroutine _transitionRoutine;
+    private Camera _camera;
+
+    private void Awake()
+    {
+        _camera = Camera.main;
+    }
 
     void OnEnable()
     {
@@ -196,17 +200,15 @@ public class PastelGradientBackground : MonoBehaviour
 
     void UpdatePositionAndScale()
     {
-        Camera cam = Camera.main;
-
-        if (cam == null || !cam.orthographic || _generatedSprite == null)
+        if (_camera == null || !_camera.orthographic || _generatedSprite == null)
             return;
 
-        float viewHeight = cam.orthographicSize * 2f;
-        float viewWidth = viewHeight * cam.aspect;
+        float viewHeight = _camera.orthographicSize * 2f;
+        float viewWidth = viewHeight * _camera.aspect;
 
         transform.position = new Vector3(
-            cam.transform.position.x,
-            cam.transform.position.y,
+            _camera.transform.position.x,
+            _camera.transform.position.y,
             5f
         );
 
